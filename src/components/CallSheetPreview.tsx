@@ -1,17 +1,14 @@
-import type { ReactNode } from "react";
 import { formatDisplayDate, formatDisplayTime } from "@/lib/utils";
 import type { CallSheet } from "@/types/call-sheet";
 
 interface CallSheetPreviewProps {
   callSheet: CallSheet;
   mode?: "preview" | "shared";
-  actions?: ReactNode;
 }
 
 export function CallSheetPreview({
   callSheet,
   mode = "preview",
-  actions,
 }: CallSheetPreviewProps) {
   const { shootDate, generalCallTime, location, scenes, cast } = callSheet;
 
@@ -28,7 +25,7 @@ export function CallSheetPreview({
     <aside
       aria-label={isShared ? "Shared call sheet" : "Call sheet preview"}
       className={
-        isShared ? "print-sheet" : "print-sheet lg:sticky lg:top-8"
+        isShared ? "print-sheet" : "print-sheet lg:sticky lg:top-24"
       }
     >
       <div className="no-print mb-3 flex items-center justify-between">
@@ -223,8 +220,6 @@ export function CallSheetPreview({
           </span>
         </div>
       </div>
-
-      {actions ? <div className="no-print mt-4 space-y-3">{actions}</div> : null}
     </aside>
   );
 }

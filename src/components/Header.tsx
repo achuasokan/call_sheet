@@ -4,11 +4,16 @@ import type { ReactNode } from "react";
 interface HeaderProps {
   badge?: string;
   actions?: ReactNode;
+  banner?: ReactNode;
 }
 
-export function Header({ badge = "Draft Sheet", actions }: HeaderProps) {
+export function Header({
+  badge = "Draft Sheet",
+  actions,
+  banner,
+}: HeaderProps) {
   return (
-    <header className="no-print border-b border-rule bg-paper">
+    <header className="no-print sticky top-0 z-30 border-b border-rule bg-paper">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-8 lg:px-10">
         <div className="flex items-baseline gap-3.5">
           <Link
@@ -33,6 +38,8 @@ export function Header({ badge = "Draft Sheet", actions }: HeaderProps) {
           {actions}
         </div>
       </div>
+
+      {banner}
     </header>
   );
 }
