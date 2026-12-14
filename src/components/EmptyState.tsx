@@ -21,7 +21,7 @@ export function EmptyState({
       <button
         type="button"
         onClick={onAction}
-        className="inline-flex shrink-0 items-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="inline-flex w-full shrink-0 items-center justify-center gap-2 border border-ink bg-ink px-4 py-2.5 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto sm:py-2"
       >
         <span aria-hidden="true" className="text-sm leading-none">
           +

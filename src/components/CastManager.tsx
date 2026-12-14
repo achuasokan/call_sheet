@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/EmptyState";
+import { RowActions } from "@/components/RowActions";
+import { formatDisplayTime } from "@/lib/utils";
 import type {
   CastMember,
   CastMemberInput,
@@ -207,73 +209,91 @@ export function CastManager({
   return (
     <div className="space-y-4">
       {cast.length > 0 ? (
-        <ul
-          aria-label="Cast call list"
-          className="divide-y divide-rule border border-rule-strong bg-paper-elevated"
-        >
-          {cast.map((member) => {
-            if (editingCastId === member.id) {
-              return (
-                <li key={member.id} className="p-4">
-                  <CastForm
-                    key={member.id}
-                    idPrefix={`edit-cast-${member.id}`}
-                    formTitle={`Edit ${member.name}`}
-                    initialValues={{
-                      name: member.name,
-                      character: member.character,
-                      callTime: member.callTime,
-                    }}
-                    submitLabel="Save Changes"
-                    onSubmit={(values) => handleEditSubmit(member.id, values)}
-                    onCancel={() => setEditingCastId(null)}
-                  />
-                </li>
-              );
-            }
-
-            return (
-              <li
-                key={member.id}
-                className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
-              >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="border border-rule-strong bg-paper px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.08em] text-ink uppercase">
-                      CALL {member.callTime}
-                    </span>
-                    <span className="text-sm font-medium text-ink">
-                      {member.name}
-                    </span>
-                  </div>
-                  <p className="text-xs tracking-wide text-ink-secondary">
-                    Role: <span className="text-ink">{member.character}</span>
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-4 pt-1 sm:pt-0">
-                  <button
-                    type="button"
-                    onClick={() => handleStartEdit(member.id)}
-                    aria-label={`Edit ${member.name}`}
-                    className="font-mono text-[11px] font-medium tracking-[0.1em] text-ink-secondary uppercase underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        <div className="border border-rule-strong bg-paper-elevated">
+          <div className="overflow-x-auto">
+            <table
+              aria-label="Cast call list"
+              className="w-full border-collapse text-left"
+            >
+              <thead>
+                <tr className="border-b border-rule-strong bg-paper-muted/50 font-mono text-[10px] font-medium tracking-[0.12em] text-ink-muted uppercase">
+                  <th
+                    scope="col"
+                    className="py-2.5 pr-2 pl-3 whitespace-nowrap sm:pr-3 sm:pl-4"
                   >
-                    Edit
-                  </button>
-                  <span aria-hidden="true" className="h-3 w-px bg-rule-strong" />
-                  <button
-                    type="button"
-                    onClick={() => onDeleteCastMember(member.id)}
-                    aria-label={`Delete ${member.name}`}
-                    className="font-mono text-[11px] font-medium tracking-[0.1em] text-ink-muted uppercase underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    Call
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-2.5 whitespace-nowrap sm:px-3"
                   >
-                    Delete
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                    Name
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-2.5 whitespace-nowrap sm:px-3"
+                  >
+                    Character
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-14 py-2.5 pr-2.5 pl-1 text-right whitespace-nowrap sm:pr-3.5 sm:pl-2"
+                  >
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-rule text-xs">
+                {cast.map((member) => {
+                  if (editingCastId === member.id) {
+                    return (
+                      <tr key={member.id}>
+                        <td colSpan={4} className="p-4">
+                          <CastForm
+                            key={member.id}
+                            idPrefix={`edit-cast-${member.id}`}
+                            formTitle={`Edit ${member.name}`}
+                            initialValues={{
+                              name: member.name,
+                              character: member.character,
+                              callTime: member.callTime,
+                            }}
+                            submitLabel="Save Changes"
+                            onSubmit={(values) =>
+                              handleEditSubmit(member.id, values)
+                            }
+                            onCancel={() => setEditingCastId(null)}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  return (
+                    <tr key={member.id} className="align-middle">
+                      <td className="py-2.5 pr-2 pl-3 font-mono whitespace-nowrap text-ink-secondary sm:py-3 sm:pr-3 sm:pl-4">
+                        {formatDisplayTime(member.callTime)}
+                      </td>
+                      <td className="px-2 py-2.5 text-sm font-medium [overflow-wrap:anywhere] text-ink sm:px-3 sm:py-3">
+                        {member.name}
+                      </td>
+                      <td className="px-2 py-2.5 text-sm [overflow-wrap:anywhere] text-ink-secondary sm:px-3 sm:py-3">
+                        {member.character}
+                      </td>
+                      <td className="py-2 pr-2 pl-1 text-right whitespace-nowrap sm:py-2.5 sm:pr-3 sm:pl-2">
+                        <RowActions
+                          itemLabel={member.name}
+                          onEdit={() => handleStartEdit(member.id)}
+                          onDelete={() => onDeleteCastMember(member.id)}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : null}
 
       {isAdding ? (
@@ -289,7 +309,7 @@ export function CastManager({
           <button
             type="button"
             onClick={handleStartAdd}
-            className="inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex w-full items-center justify-center gap-2 border border-ink bg-ink px-4 py-2.5 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto sm:py-2"
           >
             <span aria-hidden="true" className="text-sm leading-none">
               +

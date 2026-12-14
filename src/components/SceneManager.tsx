@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/EmptyState";
+import { RowActions } from "@/components/RowActions";
+import { formatDisplayTime } from "@/lib/utils";
 import type { Scene, SceneInput, SceneUpdate } from "@/types/call-sheet";
 
 interface SceneManagerProps {
@@ -207,73 +209,88 @@ export function SceneManager({
   return (
     <div className="space-y-4">
       {scenes.length > 0 ? (
-        <ul
-          aria-label="Scheduled scenes"
-          className="divide-y divide-rule border border-rule-strong bg-paper-elevated"
-        >
-          {scenes.map((scene) => {
-            if (editingSceneId === scene.id) {
-              return (
-                <li key={scene.id} className="p-4">
-                  <SceneForm
-                    key={scene.id}
-                    idPrefix={`edit-scene-${scene.id}`}
-                    formTitle={`Edit Scene ${scene.sceneNumber}`}
-                    initialValues={{
-                      sceneNumber: scene.sceneNumber,
-                      description: scene.description,
-                      time: scene.time,
-                    }}
-                    submitLabel="Save Changes"
-                    onSubmit={(values) => handleEditSubmit(scene.id, values)}
-                    onCancel={() => setEditingSceneId(null)}
-                  />
-                </li>
-              );
-            }
-
-            return (
-              <li
-                key={scene.id}
-                className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
-              >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="border border-rule-strong bg-paper px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.08em] text-ink uppercase">
-                      SC {scene.sceneNumber}
-                    </span>
-                    <span className="font-mono text-xs font-medium text-ink-secondary">
-                      {scene.time}
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed break-words text-ink">
-                    {scene.description}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-4 pt-1 sm:pt-0">
-                  <button
-                    type="button"
-                    onClick={() => handleStartEdit(scene.id)}
-                    aria-label={`Edit scene ${scene.sceneNumber}`}
-                    className="font-mono text-[11px] font-medium tracking-[0.1em] text-ink-secondary uppercase underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        <div className="border border-rule-strong bg-paper-elevated">
+          <div className="overflow-x-auto">
+            <table
+              aria-label="Scheduled scenes"
+              className="w-full border-collapse text-left"
+            >
+              <thead>
+                <tr className="border-b border-rule-strong bg-paper-muted/50 font-mono text-[10px] font-medium tracking-[0.12em] text-ink-muted uppercase">
+                  <th
+                    scope="col"
+                    className="py-2.5 pr-2 pl-3 whitespace-nowrap sm:pr-3 sm:pl-4"
                   >
-                    Edit
-                  </button>
-                  <span aria-hidden="true" className="h-3 w-px bg-rule-strong" />
-                  <button
-                    type="button"
-                    onClick={() => onDeleteScene(scene.id)}
-                    aria-label={`Delete scene ${scene.sceneNumber}`}
-                    className="font-mono text-[11px] font-medium tracking-[0.1em] text-ink-muted uppercase underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    Scene
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-2.5 whitespace-nowrap sm:px-3"
                   >
-                    Delete
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                    Time
+                  </th>
+                  <th scope="col" className="px-2 py-2.5 sm:px-3">
+                    Description
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-14 py-2.5 pr-2.5 pl-1 text-right whitespace-nowrap sm:pr-3.5 sm:pl-2"
+                  >
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-rule text-xs">
+                {scenes.map((scene) => {
+                  if (editingSceneId === scene.id) {
+                    return (
+                      <tr key={scene.id}>
+                        <td colSpan={4} className="p-4">
+                          <SceneForm
+                            key={scene.id}
+                            idPrefix={`edit-scene-${scene.id}`}
+                            formTitle={`Edit Scene ${scene.sceneNumber}`}
+                            initialValues={{
+                              sceneNumber: scene.sceneNumber,
+                              description: scene.description,
+                              time: scene.time,
+                            }}
+                            submitLabel="Save Changes"
+                            onSubmit={(values) =>
+                              handleEditSubmit(scene.id, values)
+                            }
+                            onCancel={() => setEditingSceneId(null)}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  return (
+                    <tr key={scene.id} className="align-middle">
+                      <td className="py-2.5 pr-2 pl-3 font-mono font-semibold whitespace-nowrap text-ink sm:py-3 sm:pr-3 sm:pl-4">
+                        SC {scene.sceneNumber}
+                      </td>
+                      <td className="px-2 py-2.5 font-mono whitespace-nowrap text-ink-secondary sm:px-3 sm:py-3">
+                        {formatDisplayTime(scene.time)}
+                      </td>
+                      <td className="px-2 py-2.5 text-sm leading-snug [overflow-wrap:anywhere] text-ink sm:px-3 sm:py-3">
+                        {scene.description}
+                      </td>
+                      <td className="py-2 pr-2 pl-1 text-right whitespace-nowrap sm:py-2.5 sm:pr-3 sm:pl-2">
+                        <RowActions
+                          itemLabel={`scene ${scene.sceneNumber}`}
+                          onEdit={() => handleStartEdit(scene.id)}
+                          onDelete={() => onDeleteScene(scene.id)}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : null}
 
       {isAdding ? (
@@ -289,7 +306,7 @@ export function SceneManager({
           <button
             type="button"
             onClick={handleStartAdd}
-            className="inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex w-full items-center justify-center gap-2 border border-ink bg-ink px-4 py-2.5 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto sm:py-2"
           >
             <span aria-hidden="true" className="text-sm leading-none">
               +
