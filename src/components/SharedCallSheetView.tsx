@@ -46,17 +46,7 @@ export function SharedCallSheetView() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink print:min-h-0 print:bg-white">
-      <Header
-        badge="Read-Only View"
-        actions={
-          <Link
-            href="/"
-            className="inline-flex items-center border border-rule-strong bg-paper-elevated px-3.5 py-1.5 text-xs font-medium tracking-wide text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            Create Call Sheet
-          </Link>
-        }
-      />
+      <Header badge={null} />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10 sm:px-8 sm:py-12 lg:py-14">
         {decoded === null ? (

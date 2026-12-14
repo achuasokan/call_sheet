@@ -44,17 +44,11 @@ function CallSheetPreviewComponent({
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-[10px] tracking-[0.18em] text-ink-muted uppercase">
-                Daily Production Call Sheet
+                Daily Production Schedule
               </p>
               <h3 className="mt-1 text-lg font-bold tracking-tight text-ink">
-                UNTITLED PRODUCTION
+                CALL SHEET
               </h3>
-            </div>
-            <div className="shrink-0 border border-ink px-2.5 py-1 text-right">
-              <p className="font-mono text-[10px] tracking-[0.14em] text-ink-muted uppercase">
-                Shoot Day
-              </p>
-              <p className="font-mono text-sm font-medium text-ink">DAY 01</p>
             </div>
           </div>
         </div>
@@ -115,8 +109,9 @@ function CallSheetPreviewComponent({
           {scenes.length === 0 ? (
             <div className="border border-dashed border-rule bg-paper/60 px-4 py-4">
               <p className="text-xs text-ink-muted">
-                No scenes scheduled yet. Add scenes to populate the shooting
-                order.
+                {isShared
+                  ? "No scenes scheduled."
+                  : "No scenes scheduled yet. Add scenes to populate the shooting order."}
               </p>
             </div>
           ) : (
@@ -169,8 +164,9 @@ function CallSheetPreviewComponent({
           {cast.length === 0 ? (
             <div className="border border-dashed border-rule bg-paper/60 px-4 py-4">
               <p className="text-xs text-ink-muted">
-                No cast members added yet. Add cast to assign individual call
-                times.
+                {isShared
+                  ? "No cast members scheduled."
+                  : "No cast members added yet. Add cast to assign individual call times."}
               </p>
             </div>
           ) : (

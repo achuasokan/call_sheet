@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 interface HeaderProps {
-  badge?: string;
+  badge?: string | null;
   actions?: ReactNode;
   banner?: ReactNode;
 }
@@ -31,12 +31,16 @@ export function Header({
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden border border-rule bg-paper-elevated px-2.5 py-1 font-mono text-[11px] tracking-[0.12em] text-ink-secondary uppercase sm:inline-block">
-            {badge}
-          </span>
-          {actions}
-        </div>
+        {badge || actions ? (
+          <div className="flex items-center gap-3">
+            {badge ? (
+              <span className="hidden border border-rule bg-paper-elevated px-2.5 py-1 font-mono text-[11px] tracking-[0.12em] text-ink-secondary uppercase sm:inline-block">
+                {badge}
+              </span>
+            ) : null}
+            {actions}
+          </div>
+        ) : null}
       </div>
 
       {banner}
