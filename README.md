@@ -1,20 +1,30 @@
 # CALLSHEET.
 
-A minimal, editorial-style daily film production call sheet builder and live document preview.
+A lightweight film production call sheet builder.
+
+## Live Demo
+
+https://callsheet-six-black.vercel.app
 
 ## Features
 
-- **Shoot Information** — Set shoot date, general call time, and primary unit location.
-- **Scene Breakdown** — Add, edit, and remove scenes, automatically ordered chronologically by scheduled time.
-- **Cast Call Times** — Add, edit, and remove cast members with character assignments, automatically ordered by call time.
-- **Live Document Preview** — Real-time, formatted call sheet preview reflecting shoot details, scenes, and cast schedule.
+- Create shoot information
+- Manage scenes
+- Manage cast members
+- Chronological sorting
+- Browser-based draft persistence
+- Shareable call sheets
+- Print / Save as PDF
+- Responsive design
 
 ## Tech Stack
 
-- Next.js (App Router)
+- Next.js
 - TypeScript
 - React
 - Tailwind CSS
+- localStorage
+- lz-string
 
 ## Getting Started
 
@@ -22,13 +32,3 @@ A minimal, editorial-style daily film production call sheet builder and live doc
 npm install
 npm run dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Scripts
-
-- `npm run dev` — Start the development server
-- `npm run build` — Build for production
-- `npm run start` — Start the production server
-- `npm run lint` — Run ESLint
-- `npx tsc --noEmit` — Run TypeScript type checking
