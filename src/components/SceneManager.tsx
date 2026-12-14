@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { memo, useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { RowActions } from "@/components/RowActions";
 import { formatDisplayTime } from "@/lib/utils";
@@ -166,7 +166,7 @@ function SceneForm({
   );
 }
 
-export function SceneManager({
+function SceneManagerComponent({
   scenes,
   onAddScene,
   onEditScene,
@@ -318,3 +318,5 @@ export function SceneManager({
     </div>
   );
 }
+
+export const SceneManager = memo(SceneManagerComponent);

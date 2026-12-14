@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { formatDisplayDate, formatDisplayTime } from "@/lib/utils";
 import type { CallSheet } from "@/types/call-sheet";
 
@@ -6,7 +7,7 @@ interface CallSheetPreviewProps {
   mode?: "preview" | "shared";
 }
 
-export function CallSheetPreview({
+function CallSheetPreviewComponent({
   callSheet,
   mode = "preview",
 }: CallSheetPreviewProps) {
@@ -223,3 +224,5 @@ export function CallSheetPreview({
     </aside>
   );
 }
+
+export const CallSheetPreview = memo(CallSheetPreviewComponent);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { memo, useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { RowActions } from "@/components/RowActions";
 import { formatDisplayTime } from "@/lib/utils";
@@ -166,7 +166,7 @@ function CastForm({
   );
 }
 
-export function CastManager({
+function CastManagerComponent({
   cast,
   onAddCastMember,
   onEditCastMember,
@@ -321,3 +321,5 @@ export function CastManager({
     </div>
   );
 }
+
+export const CastManager = memo(CastManagerComponent);

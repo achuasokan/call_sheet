@@ -20,6 +20,7 @@ import type {
 } from "@/types/call-sheet";
 
 export const DRAFT_STORAGE_KEY = "callsheet-draft";
+const SAVE_DEBOUNCE_MS = 250;
 
 const EMPTY_CALL_SHEET: CallSheet = {
   id: "",
@@ -31,6 +32,8 @@ const EMPTY_CALL_SHEET: CallSheet = {
 };
 
 let currentSnapshot: CallSheet | null = null;
+let pendingSnapshot: CallSheet | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
 function isCallSheetEmpty(sheet: CallSheet): boolean {
@@ -90,6 +93,54 @@ function clearDraftFromStorage(): void {
   }
 }
 
+function clearPendingSave(): void {
+  if (saveTimer !== null) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  pendingSnapshot = null;
+}
+
+function flushPendingSave(): void {
+  if (saveTimer !== null) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+
+  if (pendingSnapshot === null) {
+    return;
+  }
+
+  const sheetToSave = pendingSnapshot;
+  pendingSnapshot = null;
+
+  if (isCallSheetEmpty(sheetToSave)) {
+    clearDraftFromStorage();
+  } else {
+    saveDraftToStorage(sheetToSave);
+  }
+}
+
+function scheduleSave(sheet: CallSheet): void {
+  pendingSnapshot = sheet;
+  if (saveTimer !== null) {
+    clearTimeout(saveTimer);
+  }
+
+  saveTimer = setTimeout(() => {
+    flushPendingSave();
+  }, SAVE_DEBOUNCE_MS);
+}
+
+function handleVisibilityChange(): void {
+  if (
+    typeof document !== "undefined" &&
+    document.visibilityState === "hidden"
+  ) {
+    flushPendingSave();
+  }
+}
+
 function notifyListeners(): void {
   listeners.forEach((listener) => listener());
 }
@@ -99,6 +150,7 @@ function handleStorageEvent(event: StorageEvent): void {
     return;
   }
 
+  clearPendingSave();
   currentSnapshot = loadDraftFromStorage() ?? EMPTY_CALL_SHEET;
   notifyListeners();
 }
@@ -106,6 +158,8 @@ function handleStorageEvent(event: StorageEvent): void {
 function subscribe(listener: () => void): () => void {
   if (listeners.size === 0 && typeof window !== "undefined") {
     window.addEventListener("storage", handleStorageEvent);
+    window.addEventListener("pagehide", flushPendingSave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
   }
 
   listeners.add(listener);
@@ -113,7 +167,10 @@ function subscribe(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0 && typeof window !== "undefined") {
+      flushPendingSave();
       window.removeEventListener("storage", handleStorageEvent);
+      window.removeEventListener("pagehide", flushPendingSave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     }
   };
 }
@@ -137,13 +194,7 @@ function updateCallSheetState(
   const next = updater(prev);
 
   currentSnapshot = next;
-
-  if (isCallSheetEmpty(next)) {
-    clearDraftFromStorage();
-  } else {
-    saveDraftToStorage(next);
-  }
-
+  scheduleSave(next);
   notifyListeners();
 }
 
@@ -233,6 +284,7 @@ export function useCallSheet() {
   }, []);
 
   const resetCallSheet = useCallback(() => {
+    clearPendingSave();
     clearDraftFromStorage();
     currentSnapshot = EMPTY_CALL_SHEET;
     notifyListeners();

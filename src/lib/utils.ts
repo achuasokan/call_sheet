@@ -13,14 +13,18 @@ export function generateId(prefix?: string): string {
   return prefix ? `${prefix}_${rawId}` : rawId;
 }
 
+interface TimeParts {
+  hours: number;
+  minutes: number;
+}
+
 /**
- * Parses an "HH:mm" time string into minutes since midnight.
- * Returns Infinity for empty or invalid values so unscheduled items sort last.
+ * Parses an "HH:mm" time string into validated hour and minute parts.
  */
-function parseTimeToMinutes(time: string): number {
+function parseTimeParts(time: string): TimeParts | null {
   const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
   if (!match) {
-    return Number.POSITIVE_INFINITY;
+    return null;
   }
 
   const hours = Number(match[1]);
@@ -34,10 +38,23 @@ function parseTimeToMinutes(time: string): number {
     minutes < 0 ||
     minutes > 59
   ) {
+    return null;
+  }
+
+  return { hours, minutes };
+}
+
+/**
+ * Parses an "HH:mm" time string into minutes since midnight.
+ * Returns Infinity for empty or invalid values so unscheduled items sort last.
+ */
+function parseTimeToMinutes(time: string): number {
+  const parts = parseTimeParts(time);
+  if (!parts) {
     return Number.POSITIVE_INFINITY;
   }
 
-  return hours * 60 + minutes;
+  return parts.hours * 60 + parts.minutes;
 }
 
 /**
@@ -127,29 +144,15 @@ export function formatDisplayTime(timeString: string): string {
     return "Not set";
   }
 
-  const match = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
-  if (!match) {
+  const parts = parseTimeParts(trimmed);
+  if (!parts) {
     return trimmed;
   }
 
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
+  const period = parts.hours >= 12 ? "PM" : "AM";
+  const displayHour = parts.hours % 12 === 0 ? 12 : parts.hours % 12;
 
-  if (
-    !Number.isInteger(hours) ||
-    !Number.isInteger(minutes) ||
-    hours < 0 ||
-    hours > 23 ||
-    minutes < 0 ||
-    minutes > 59
-  ) {
-    return trimmed;
-  }
-
-  const period = hours >= 12 ? "PM" : "AM";
-  const displayHour = hours % 12 === 0 ? 12 : hours % 12;
-
-  return `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+  return `${String(displayHour).padStart(2, "0")}:${String(parts.minutes).padStart(2, "0")} ${period}`;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
