@@ -1,11 +1,20 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { CallSheetPreview } from "@/components/CallSheetPreview";
 import { CastManager } from "@/components/CastManager";
 import { FormSection } from "@/components/FormSection";
 import { Header } from "@/components/Header";
 import { SceneManager } from "@/components/SceneManager";
 import { useCallSheet } from "@/hooks/useCallSheet";
+import { buildShareUrl } from "@/lib/share";
+import { hasCallSheetContent } from "@/lib/utils";
+
+interface ShareFeedback {
+  type: "success" | "error";
+  message: string;
+  fallbackUrl?: string;
+}
 
 export default function HomePage() {
   const {
@@ -24,9 +33,126 @@ export default function HomePage() {
     deleteCastMember,
   } = useCallSheet();
 
+  const [shareFeedback, setShareFeedback] = useState<ShareFeedback | null>(
+    null,
+  );
+  const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (clearTimerRef.current) {
+        clearTimeout(clearTimerRef.current);
+      }
+    };
+  }, []);
+
+  function scheduleClearFeedback() {
+    if (clearTimerRef.current) {
+      clearTimeout(clearTimerRef.current);
+    }
+
+    clearTimerRef.current = setTimeout(() => {
+      setShareFeedback(null);
+      clearTimerRef.current = null;
+    }, 6000);
+  }
+
+  async function handleShare() {
+    if (clearTimerRef.current) {
+      clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = null;
+    }
+
+    if (!hasCallSheetContent(callSheet)) {
+      setShareFeedback({
+        type: "error",
+        message:
+          "Enter shoot details, a scene, or cast information before sharing.",
+      });
+      return;
+    }
+
+    const shareUrl = buildShareUrl(callSheet);
+
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.clipboard ||
+      typeof navigator.clipboard.writeText !== "function"
+    ) {
+      setShareFeedback({
+        type: "error",
+        message:
+          "Clipboard access is unavailable. Copy the shareable link below:",
+        fallbackUrl: shareUrl,
+      });
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareFeedback({
+        type: "success",
+        message:
+          "Share link copied. Anyone with this link can view this call sheet.",
+      });
+      scheduleClearFeedback();
+    } catch {
+      setShareFeedback({
+        type: "error",
+        message:
+          "Unable to copy to clipboard automatically. Copy the shareable link below:",
+        fallbackUrl: shareUrl,
+      });
+    }
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <Header />
+      <Header
+        actions={
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center border border-ink bg-ink px-4 py-1.5 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Share
+          </button>
+        }
+      />
+
+      {shareFeedback ? (
+        <div
+          role={shareFeedback.type === "error" ? "alert" : "status"}
+          className="border-b border-rule bg-paper-elevated"
+        >
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+            <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <span className="inline-block w-fit border border-rule-strong px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-ink uppercase">
+                {shareFeedback.type === "success" ? "Link Copied" : "Share"}
+              </span>
+              <p className="text-xs text-ink">{shareFeedback.message}</p>
+              {shareFeedback.fallbackUrl ? (
+                <input
+                  type="text"
+                  readOnly
+                  value={shareFeedback.fallbackUrl}
+                  aria-label="Shareable call sheet URL"
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="min-w-0 flex-1 border border-rule-strong bg-paper px-2.5 py-1 font-mono text-xs text-ink focus:border-ink focus:outline-none"
+                />
+              ) : null}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShareFeedback(null)}
+              className="w-fit shrink-0 font-mono text-[11px] font-medium tracking-[0.1em] text-ink-muted uppercase underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">

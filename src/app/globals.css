@@ -3,7 +3,9 @@
 @theme inline {
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace;
+}
 
+@theme {
   --color-paper: #f6f4ef;
   --color-paper-elevated: #fcfbf8;
   --color-paper-muted: #eeeae1;
@@ -33,5 +35,106 @@
   ::selection {
     background-color: var(--color-ink);
     color: var(--color-paper);
+  }
+}
+
+@page {
+  margin: 14mm 16mm;
+}
+
+@media print {
+  :root {
+    --color-paper: #ffffff;
+    --color-paper-elevated: #ffffff;
+    --color-paper-muted: #ffffff;
+    --color-ink: #111111;
+    --color-ink-secondary: #2b2b2b;
+    --color-ink-muted: #555555;
+    --color-rule: #d4d4d4;
+    --color-rule-strong: #999999;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .min-h-screen,
+  .min-h-full {
+    min-height: 0 !important;
+  }
+
+  .bg-paper,
+  .bg-paper-elevated,
+  .bg-paper-muted {
+    background-color: #ffffff !important;
+  }
+
+  header,
+  nav,
+  button,
+  [role="status"],
+  [role="alert"],
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-sheet {
+    position: static !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .print-sheet-frame {
+    border-color: #999999 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  tr,
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  th,
+  td {
+    overflow-wrap: break-word;
   }
 }

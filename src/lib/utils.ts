@@ -1,4 +1,4 @@
-import type { CastMember, Scene } from "@/types/call-sheet";
+import type { CallSheet, CastMember, Scene } from "@/types/call-sheet";
 
 /**
  * Generates a unique identifier string, with an optional prefix.
@@ -150,4 +150,78 @@ export function formatDisplayTime(timeString: string): string {
   const displayHour = hours % 12 === 0 ? 12 : hours % 12;
 
   return `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function isValidScene(value: unknown): value is Scene {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.id === "string" &&
+    typeof value.sceneNumber === "string" &&
+    typeof value.description === "string" &&
+    typeof value.time === "string"
+  );
+}
+
+export function isValidCastMember(value: unknown): value is CastMember {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    typeof value.character === "string" &&
+    typeof value.callTime === "string"
+  );
+}
+
+export function isValidCallSheet(value: unknown): value is CallSheet {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.id === "string" &&
+    typeof value.shootDate === "string" &&
+    typeof value.location === "string" &&
+    typeof value.generalCallTime === "string" &&
+    Array.isArray(value.scenes) &&
+    value.scenes.every(isValidScene) &&
+    Array.isArray(value.cast) &&
+    value.cast.every(isValidCastMember)
+  );
+}
+
+/**
+ * Returns a clean CallSheet object with scenes and cast sorted chronologically.
+ */
+export function normalizeCallSheet(sheet: CallSheet): CallSheet {
+  return {
+    id: sheet.id,
+    shootDate: sheet.shootDate,
+    location: sheet.location,
+    generalCallTime: sheet.generalCallTime,
+    scenes: sortScenesByTime(sheet.scenes),
+    cast: sortCastByCallTime(sheet.cast),
+  };
+}
+
+/**
+ * Returns true when the call sheet contains any meaningful user-entered data.
+ */
+export function hasCallSheetContent(sheet: CallSheet): boolean {
+  return (
+    sheet.shootDate.trim().length > 0 ||
+    sheet.location.trim().length > 0 ||
+    sheet.generalCallTime.trim().length > 0 ||
+    sheet.scenes.length > 0 ||
+    sheet.cast.length > 0
+  );
 }

@@ -3,11 +3,16 @@ import type { CallSheet } from "@/types/call-sheet";
 
 interface CallSheetPreviewProps {
   callSheet: CallSheet;
+  mode?: "preview" | "shared";
 }
 
-export function CallSheetPreview({ callSheet }: CallSheetPreviewProps) {
+export function CallSheetPreview({
+  callSheet,
+  mode = "preview",
+}: CallSheetPreviewProps) {
   const { shootDate, generalCallTime, location, scenes, cast } = callSheet;
 
+  const isShared = mode === "shared";
   const trimmedDate = shootDate.trim();
   const trimmedCallTime = generalCallTime.trim();
   const trimmedLocation = location.trim();
@@ -17,19 +22,24 @@ export function CallSheetPreview({ callSheet }: CallSheetPreviewProps) {
   const displayLocation = trimmedLocation || "Not set";
 
   return (
-    <aside aria-label="Call sheet preview" className="lg:sticky lg:top-8">
-      <div className="mb-3 flex items-center justify-between">
+    <aside
+      aria-label={isShared ? "Shared call sheet" : "Call sheet preview"}
+      className={
+        isShared ? "print-sheet" : "print-sheet lg:sticky lg:top-8"
+      }
+    >
+      <div className="no-print mb-3 flex items-center justify-between">
         <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
-          Live Document Preview
+          {isShared ? "Shared Call Sheet" : "Live Document Preview"}
         </span>
         <span className="font-mono text-[11px] text-ink-muted">
           A4 / US LETTER
         </span>
       </div>
 
-      <div className="border border-rule-strong bg-paper-elevated">
+      <div className="print-sheet-frame border border-rule-strong bg-paper-elevated">
         {/* Document masthead */}
-        <div className="border-b border-ink px-6 py-5">
+        <div className="print-avoid-break border-b border-ink px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-[10px] tracking-[0.18em] text-ink-muted uppercase">
@@ -49,7 +59,7 @@ export function CallSheetPreview({ callSheet }: CallSheetPreviewProps) {
         </div>
 
         {/* Shoot metadata strip */}
-        <dl className="grid grid-cols-1 divide-y divide-rule border-b border-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <dl className="print-avoid-break grid grid-cols-1 divide-y divide-rule border-b border-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0 print:grid-cols-3 print:divide-x print:divide-y-0">
           <div className="px-5 py-3.5">
             <dt className="font-mono text-[10px] tracking-[0.14em] text-ink-muted uppercase">
               Shoot Date
@@ -199,11 +209,13 @@ export function CallSheetPreview({ callSheet }: CallSheetPreviewProps) {
         </div>
 
         {/* Document footer */}
-        <div className="flex items-center justify-between bg-paper-muted/60 px-6 py-3">
+        <div className="flex items-center justify-between bg-paper-muted/60 px-6 py-3 print:bg-white">
           <span className="font-mono text-[10px] tracking-[0.12em] text-ink-muted uppercase">
-            Production Office · Preview
+            {isShared
+              ? "Production Office · Read-Only"
+              : "Production Office · Preview"}
           </span>
-          <span className="font-mono text-[10px] text-ink-muted">
+          <span className="no-print font-mono text-[10px] text-ink-muted">
             PAGE 1 OF 1
           </span>
         </div>

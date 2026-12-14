@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import {
   generateId,
+  isValidCallSheet,
+  normalizeCallSheet,
   sortCastByCallTime,
   sortScenesByTime,
 } from "@/lib/utils";
@@ -17,27 +19,147 @@ import type {
   ShootInfoUpdate,
 } from "@/types/call-sheet";
 
-function createInitialCallSheet(): CallSheet {
-  return {
-    id: "",
-    shootDate: "",
-    location: "",
-    generalCallTime: "",
-    scenes: [],
-    cast: [],
+export const DRAFT_STORAGE_KEY = "callsheet-draft";
+
+const EMPTY_CALL_SHEET: CallSheet = {
+  id: "",
+  shootDate: "",
+  location: "",
+  generalCallTime: "",
+  scenes: [],
+  cast: [],
+};
+
+let currentSnapshot: CallSheet | null = null;
+const listeners = new Set<() => void>();
+
+function isCallSheetEmpty(sheet: CallSheet): boolean {
+  return (
+    !sheet.id &&
+    !sheet.shootDate &&
+    !sheet.location &&
+    !sheet.generalCallTime &&
+    sheet.scenes.length === 0 &&
+    sheet.cast.length === 0
+  );
+}
+
+function loadDraftFromStorage(): CallSheet | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) {
+      return null;
+    }
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!isValidCallSheet(parsed)) {
+      return null;
+    }
+
+    return normalizeCallSheet(parsed);
+  } catch {
+    return null;
+  }
+}
+
+function saveDraftToStorage(sheet: CallSheet): void {
+  if (typeof window === "undefined" || !isValidCallSheet(sheet)) {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(sheet));
+  } catch {
+    // Ignore storage quota or browser privacy restriction errors.
+  }
+}
+
+function clearDraftFromStorage(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore browser storage restriction errors.
+  }
+}
+
+function notifyListeners(): void {
+  listeners.forEach((listener) => listener());
+}
+
+function handleStorageEvent(event: StorageEvent): void {
+  if (event.key !== null && event.key !== DRAFT_STORAGE_KEY) {
+    return;
+  }
+
+  currentSnapshot = loadDraftFromStorage() ?? EMPTY_CALL_SHEET;
+  notifyListeners();
+}
+
+function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0 && typeof window !== "undefined") {
+    window.addEventListener("storage", handleStorageEvent);
+  }
+
+  listeners.add(listener);
+
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0 && typeof window !== "undefined") {
+      window.removeEventListener("storage", handleStorageEvent);
+    }
   };
 }
 
+function getSnapshot(): CallSheet {
+  if (currentSnapshot === null) {
+    currentSnapshot = loadDraftFromStorage() ?? EMPTY_CALL_SHEET;
+  }
+
+  return currentSnapshot;
+}
+
+function getServerSnapshot(): CallSheet {
+  return EMPTY_CALL_SHEET;
+}
+
+function updateCallSheetState(
+  updater: (prev: CallSheet) => CallSheet,
+): void {
+  const prev = getSnapshot();
+  const next = updater(prev);
+
+  currentSnapshot = next;
+
+  if (isCallSheetEmpty(next)) {
+    clearDraftFromStorage();
+  } else {
+    saveDraftToStorage(next);
+  }
+
+  notifyListeners();
+}
+
 /**
- * Manages client-side state and CRUD operations for a single call sheet.
+ * Manages client-side state, CRUD operations, and localStorage draft
+ * persistence for a single call sheet.
  */
 export function useCallSheet() {
-  const [callSheet, setCallSheet] = useState<CallSheet>(() =>
-    createInitialCallSheet(),
+  const callSheet = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
   );
 
   const updateShootInfo = useCallback((updates: ShootInfoUpdate) => {
-    setCallSheet((prev) => ({
+    updateCallSheetState((prev) => ({
       ...prev,
       ...updates,
     }));
@@ -49,7 +171,7 @@ export function useCallSheet() {
       id: generateId("scene"),
     };
 
-    setCallSheet((prev) => ({
+    updateCallSheetState((prev) => ({
       ...prev,
       scenes: sortScenesByTime([...prev.scenes, newScene]),
     }));
@@ -58,7 +180,7 @@ export function useCallSheet() {
   }, []);
 
   const editScene = useCallback((id: string, updates: SceneUpdate) => {
-    setCallSheet((prev) => ({
+    updateCallSheetState((prev) => ({
       ...prev,
       scenes: sortScenesByTime(
         prev.scenes.map((scene) =>
@@ -69,7 +191,7 @@ export function useCallSheet() {
   }, []);
 
   const deleteScene = useCallback((id: string) => {
-    setCallSheet((prev) => ({
+    updateCallSheetState((prev) => ({
       ...prev,
       scenes: prev.scenes.filter((scene) => scene.id !== id),
     }));
@@ -81,7 +203,7 @@ export function useCallSheet() {
       id: generateId("cast"),
     };
 
-    setCallSheet((prev) => ({
+    updateCallSheetState((prev) => ({
       ...prev,
       cast: sortCastByCallTime([...prev.cast, newMember]),
     }));
@@ -91,7 +213,7 @@ export function useCallSheet() {
 
   const editCastMember = useCallback(
     (id: string, updates: CastMemberUpdate) => {
-      setCallSheet((prev) => ({
+      updateCallSheetState((prev) => ({
         ...prev,
         cast: sortCastByCallTime(
           prev.cast.map((member) =>
@@ -104,14 +226,16 @@ export function useCallSheet() {
   );
 
   const deleteCastMember = useCallback((id: string) => {
-    setCallSheet((prev) => ({
+    updateCallSheetState((prev) => ({
       ...prev,
       cast: prev.cast.filter((member) => member.id !== id),
     }));
   }, []);
 
   const resetCallSheet = useCallback(() => {
-    setCallSheet(createInitialCallSheet());
+    clearDraftFromStorage();
+    currentSnapshot = EMPTY_CALL_SHEET;
+    notifyListeners();
   }, []);
 
   return {
