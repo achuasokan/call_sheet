@@ -49,7 +49,7 @@ export function CallSheetPreview({
                 UNTITLED PRODUCTION
               </h3>
             </div>
-            <div className="border border-ink px-2.5 py-1 text-right">
+            <div className="shrink-0 border border-ink px-2.5 py-1 text-right">
               <p className="font-mono text-[10px] tracking-[0.14em] text-ink-muted uppercase">
                 Shoot Day
               </p>
@@ -91,7 +91,7 @@ export function CallSheetPreview({
               Location
             </dt>
             <dd
-              className={`mt-1 text-xs break-words ${
+              className={`mt-1 text-xs [overflow-wrap:anywhere] ${
                 trimmedLocation ? "font-medium text-ink" : "text-ink-muted"
               }`}
             >
@@ -143,7 +143,7 @@ export function CallSheetPreview({
                       <td className="py-2.5 pr-3 font-mono font-medium whitespace-nowrap text-ink">
                         SC {scene.sceneNumber}
                       </td>
-                      <td className="py-2.5 leading-relaxed break-words text-ink">
+                      <td className="py-2.5 leading-relaxed [overflow-wrap:anywhere] text-ink">
                         {scene.description}
                       </td>
                     </tr>
@@ -197,7 +197,7 @@ export function CallSheetPreview({
                       <td className="py-2.5 pr-3 font-medium text-ink">
                         {member.name}
                       </td>
-                      <td className="py-2.5 break-words text-ink-secondary">
+                      <td className="py-2.5 [overflow-wrap:anywhere] text-ink-secondary">
                         {member.character}
                       </td>
                     </tr>
@@ -209,7 +209,7 @@ export function CallSheetPreview({
         </div>
 
         {/* Document footer */}
-        <div className="flex items-center justify-between bg-paper-muted/60 px-6 py-3 print:bg-white">
+        <div className="flex items-center justify-between bg-paper-muted/60 px-6 py-3 print:bg-transparent">
           <span className="font-mono text-[10px] tracking-[0.12em] text-ink-muted uppercase">
             {isShared
               ? "Production Office · Read-Only"

@@ -75,11 +75,8 @@
     background-color: #ffffff !important;
   }
 
-  header,
   nav,
   button,
-  [role="status"],
-  [role="alert"],
   .no-print {
     display: none !important;
   }

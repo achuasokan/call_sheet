@@ -8,7 +8,7 @@ interface HeaderProps {
 
 export function Header({ badge = "Draft Sheet", actions }: HeaderProps) {
   return (
-    <header className="border-b border-rule bg-paper">
+    <header className="no-print border-b border-rule bg-paper">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-8 lg:px-10">
         <div className="flex items-baseline gap-3.5">
           <Link

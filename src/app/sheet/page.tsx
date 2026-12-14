@@ -63,7 +63,7 @@ export default function SheetPage() {
           <div
             role="status"
             aria-live="polite"
-            className="border border-rule-strong bg-paper-elevated px-6 py-10 text-center"
+            className="no-print border border-rule-strong bg-paper-elevated px-6 py-10 text-center"
           >
             <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
               Loading Shared Call Sheet
@@ -77,7 +77,7 @@ export default function SheetPage() {
         {decoded?.status === "empty" ? (
           <section
             aria-label="No shared call sheet"
-            className="border border-dashed border-rule-strong bg-paper-elevated px-6 py-10"
+            className="no-print border border-dashed border-rule-strong bg-paper-elevated px-6 py-10"
           >
             <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
               No Call Sheet Data
@@ -105,7 +105,7 @@ export default function SheetPage() {
           <section
             role="alert"
             aria-label="Invalid call sheet link"
-            className="border border-rule-strong bg-paper-elevated px-6 py-10"
+            className="no-print border border-rule-strong bg-paper-elevated px-6 py-10"
           >
             <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink-muted uppercase">
               Invalid Link
