@@ -1,14 +1,17 @@
+import type { ReactNode } from "react";
 import { formatDisplayDate, formatDisplayTime } from "@/lib/utils";
 import type { CallSheet } from "@/types/call-sheet";
 
 interface CallSheetPreviewProps {
   callSheet: CallSheet;
   mode?: "preview" | "shared";
+  actions?: ReactNode;
 }
 
 export function CallSheetPreview({
   callSheet,
   mode = "preview",
+  actions,
 }: CallSheetPreviewProps) {
   const { shootDate, generalCallTime, location, scenes, cast } = callSheet;
 
@@ -220,6 +223,8 @@ export function CallSheetPreview({
           </span>
         </div>
       </div>
+
+      {actions ? <div className="no-print mt-4 space-y-3">{actions}</div> : null}
     </aside>
   );
 }

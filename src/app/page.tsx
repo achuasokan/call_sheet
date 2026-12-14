@@ -10,7 +10,7 @@ import { useCallSheet } from "@/hooks/useCallSheet";
 import { buildShareUrl, MAX_SHARE_HASH_LENGTH } from "@/lib/share";
 import { hasCallSheetContent } from "@/lib/utils";
 
-interface ShareFeedback {
+interface ActionFeedback {
   type: "success" | "error";
   badge: string;
   message: string;
@@ -37,9 +37,10 @@ export default function HomePage() {
 
   const hasContent = hasCallSheetContent(callSheet);
 
-  const [shareFeedback, setShareFeedback] = useState<ShareFeedback | null>(
+  const [shareFeedback, setShareFeedback] = useState<ActionFeedback | null>(
     null,
   );
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
   const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function HomePage() {
 
     clearTimerRef.current = setTimeout(() => {
       setShareFeedback(null);
+      setResetNotice(null);
       clearTimerRef.current = null;
     }, 6000);
   }
@@ -66,6 +68,7 @@ export default function HomePage() {
       clearTimeout(clearTimerRef.current);
       clearTimerRef.current = null;
     }
+    setResetNotice(null);
 
     if (!hasContent) {
       setShareFeedback({
@@ -127,11 +130,8 @@ export default function HomePage() {
 
   function handleReset() {
     resetCallSheet();
-    setShareFeedback({
-      type: "success",
-      badge: "Cleared",
-      message: "Call sheet draft cleared.",
-    });
+    setShareFeedback(null);
+    setResetNotice("Call sheet draft cleared.");
     scheduleClearFeedback();
   }
 
@@ -139,63 +139,35 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col bg-paper text-ink print:min-h-0 print:bg-white">
       <Header
         actions={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={!hasContent}
-              aria-label="Reset call sheet draft"
-              className="inline-flex items-center border border-rule-strong bg-transparent px-3 py-1.5 text-xs font-medium tracking-wide text-ink-secondary transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              aria-label="Print call sheet or save as PDF"
-              className="inline-flex items-center border border-rule-strong bg-paper-elevated px-3 py-1.5 text-xs font-medium tracking-wide text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              <span className="sm:hidden">Print</span>
-              <span className="hidden sm:inline">Print / Save PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleShare}
-              className="inline-flex items-center border border-ink bg-ink px-4 py-1.5 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Share
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={!hasContent}
+            aria-label="Reset call sheet draft"
+            className="inline-flex items-center border border-rule-strong bg-transparent px-3 py-1.5 text-xs font-medium tracking-wide text-ink-secondary transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Reset
+          </button>
         }
       />
 
-      {shareFeedback ? (
+      {resetNotice ? (
         <div
-          role={shareFeedback.type === "error" ? "alert" : "status"}
+          role="status"
           className="no-print border-b border-rule bg-paper-elevated"
         >
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-            <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <span className="inline-block w-fit border border-rule-strong px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-ink uppercase">
-                {shareFeedback.badge}
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-3 sm:px-8 lg:px-10">
+            <div className="flex items-center gap-3">
+              <span className="border border-rule-strong px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-ink uppercase">
+                Cleared
               </span>
-              <p className="text-xs text-ink">{shareFeedback.message}</p>
-              {shareFeedback.fallbackUrl ? (
-                <input
-                  type="text"
-                  readOnly
-                  value={shareFeedback.fallbackUrl}
-                  aria-label="Shareable call sheet URL"
-                  onFocus={(e) => e.currentTarget.select()}
-                  className="w-full min-w-0 border border-rule-strong bg-paper px-2.5 py-1 font-mono text-xs text-ink focus:border-ink focus:outline-none sm:w-auto sm:flex-1"
-                />
-              ) : null}
+              <p className="text-xs text-ink">{resetNotice}</p>
             </div>
 
             <button
               type="button"
-              onClick={() => setShareFeedback(null)}
-              className="w-fit shrink-0 font-mono text-[11px] font-medium tracking-[0.1em] text-ink-muted uppercase underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              onClick={() => setResetNotice(null)}
+              className="shrink-0 font-mono text-[11px] font-medium tracking-[0.1em] text-ink-muted uppercase underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Dismiss
             </button>
@@ -321,7 +293,67 @@ export default function HomePage() {
 
           {/* Right column: Live call sheet document preview */}
           <div className="lg:col-span-5">
-            <CallSheetPreview callSheet={callSheet} />
+            <CallSheetPreview
+              callSheet={callSheet}
+              actions={
+                <>
+                  <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      aria-label="Print call sheet or save as PDF"
+                      className="inline-flex items-center justify-center border border-rule-strong bg-paper-elevated px-4 py-2 text-xs font-medium tracking-wide text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    >
+                      Print / Save PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      className="inline-flex items-center justify-center border border-ink bg-ink px-5 py-2 text-xs font-medium tracking-wide text-paper transition-colors hover:bg-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    >
+                      Share
+                    </button>
+                  </div>
+
+                  {shareFeedback ? (
+                    <div
+                      role={shareFeedback.type === "error" ? "alert" : "status"}
+                      className="border border-rule-strong bg-paper-elevated p-3.5"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <span className="inline-block border border-rule-strong px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-ink uppercase">
+                            {shareFeedback.badge}
+                          </span>
+                          <p className="text-xs leading-relaxed text-ink">
+                            {shareFeedback.message}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setShareFeedback(null)}
+                          className="shrink-0 font-mono text-[11px] font-medium tracking-[0.1em] text-ink-muted uppercase underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+
+                      {shareFeedback.fallbackUrl ? (
+                        <input
+                          type="text"
+                          readOnly
+                          value={shareFeedback.fallbackUrl}
+                          aria-label="Shareable call sheet URL"
+                          onFocus={(e) => e.currentTarget.select()}
+                          className="mt-2.5 w-full min-w-0 border border-rule-strong bg-paper px-2.5 py-1.5 font-mono text-xs text-ink focus:border-ink focus:outline-none"
+                        />
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              }
+            />
           </div>
         </div>
       </main>
